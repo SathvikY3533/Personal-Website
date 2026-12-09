@@ -251,8 +251,9 @@ function buildInlineCardMedia(m, project) {
       });
       return wrap;
     }
-    case 'sketchfab':
-    case 'pcb-iframe': {
+    case 'pcb-iframe':
+      return buildPcbViewer(m, project, 'video-container card-media-youtube');
+    case 'sketchfab': {
       const wrap = document.createElement('div');
       wrap.className = 'video-container card-media-youtube';
       const iframe = document.createElement('iframe');
@@ -266,6 +267,163 @@ function buildInlineCardMedia(m, project) {
     default:
       return null;
   }
+}
+
+/* =========================================================
+   3D board viewers (Autodesk 360 embeds)
+   -----------------------------------------------------------
+   The embeds are heavy, so:
+   - Each viewer shows its board render (or a light placeholder)
+     until the real viewer is ready, then fades the viewer in.
+   - The iframe is only created when its tile scrolls near the
+     screen; the page preconnects to Autodesk a bit earlier.
+   - Viewers load one at a time (a queue), so several embeds
+     never fight over the network. Popup viewers jump the queue.
+   - Each iframe is laid out at least VIEWER_RENDER_MIN_WIDTH
+     wide so Autodesk's toolbar stays on one row, scaled down to
+     fit, and that bottom toolbar strip is cropped off. Drag to
+     orbit and scroll to zoom still work.
+========================================================= */
+const VIEWER_RENDER_MIN_WIDTH = 1280; // px the embedded viewer lays itself out at, at least
+const VIEWER_TOOLBAR_CROP = 72;       // px (in viewer space) of Autodesk's bottom toolbar to hide
+const VIEWER_SETTLE_MS = 2500;        // the model streams in after the iframe's load event
+const VIEWER_TIMEOUT_MS = 12000;      // never let one slow viewer block the queue for long
+
+const viewerQueue = [];
+let viewerLoading = false;
+const preconnectedOrigins = new Set();
+
+function preconnectViewer(src) {
+  let origin;
+  try { origin = new URL(src, location.href).origin; } catch { return; }
+  if (preconnectedOrigins.has(origin)) return;
+  preconnectedOrigins.add(origin);
+  const link = document.createElement('link');
+  link.rel = 'preconnect';
+  link.href = origin;
+  link.crossOrigin = '';
+  document.head.appendChild(link);
+}
+
+function runNextViewer() {
+  if (viewerLoading) return;
+  const job = viewerQueue.shift();
+  if (!job) return;
+  viewerLoading = true;
+  let done = false;
+  job(() => {
+    if (done) return;
+    done = true;
+    viewerLoading = false;
+    runNextViewer();
+  });
+}
+
+function queueViewer(job, urgent) {
+  if (urgent) viewerQueue.unshift(job); else viewerQueue.push(job);
+  runNextViewer();
+}
+
+function fitViewerFrame(wrap, iframe) {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  if (!w || !h) return;
+  const k = Math.max(2, VIEWER_RENDER_MIN_WIDTH / w);
+  iframe.style.width = Math.round(w * k) + 'px';
+  iframe.style.height = Math.round(h * k + VIEWER_TOOLBAR_CROP) + 'px';
+  iframe.style.transform = `scale(${1 / k})`;
+}
+
+const viewerNearObserver = 'IntersectionObserver' in window
+  ? new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      viewerNearObserver.unobserve(e.target);
+      e.target._startViewer && e.target._startViewer();
+    }), { rootMargin: '250px 0px' })
+  : null;
+const viewerSoonObserver = 'IntersectionObserver' in window
+  ? new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      viewerSoonObserver.unobserve(e.target);
+      preconnectViewer(e.target.dataset.viewerSrc);
+    }), { rootMargin: '1000px 0px' })
+  : null;
+
+function buildPcbViewer(m, project, className, { urgent = false } = {}) {
+  const wrap = document.createElement('div');
+  wrap.className = className + ' pcb-viewer';
+  wrap.dataset.viewerSrc = m.src;
+
+  if (m.poster) {
+    const poster = document.createElement('img');
+    poster.className = 'pcb-poster';
+    poster.src = m.poster;
+    poster.alt = '';
+    poster.decoding = 'async';
+    poster.addEventListener('error', () => poster.remove());
+    wrap.appendChild(poster);
+  }
+
+  const status = document.createElement('span');
+  status.className = 'pcb-status';
+  status.textContent = 'Loading 3D model…';
+  wrap.appendChild(status);
+
+  if (wrap.requestFullscreen) {
+    const fs = document.createElement('button');
+    fs.type = 'button';
+    fs.className = 'pcb-fullscreen';
+    fs.setAttribute('aria-label', 'View 3D model fullscreen');
+    fs.title = 'Fullscreen';
+    fs.textContent = '⛶';
+    fs.addEventListener('click', e => {
+      e.stopPropagation();
+      if (document.fullscreenElement) document.exitFullscreen();
+      else wrap.requestFullscreen().catch(() => {});
+    });
+    wrap.appendChild(fs);
+  }
+
+  let started = false;
+  function start() {
+    if (started) return;
+    started = true;
+    preconnectViewer(m.src);
+    queueViewer(next => {
+      if (!wrap.isConnected) return next(); // tile or popup already gone
+      const iframe = document.createElement('iframe');
+      iframe.title = `${project.title} — interactive 3D model`;
+      iframe.allow = 'fullscreen';
+      iframe.allowFullscreen = true;
+      iframe.setAttribute('frameborder', '0');
+      iframe.src = m.src;
+      wrap.appendChild(iframe);
+      fitViewerFrame(wrap, iframe);
+      if ('ResizeObserver' in window) new ResizeObserver(() => fitViewerFrame(wrap, iframe)).observe(wrap);
+
+      let settled = false;
+      const timeout = setTimeout(reveal, VIEWER_TIMEOUT_MS);
+      // If the popup holding this viewer closes mid-load, free the queue right away.
+      const gone = setInterval(() => { if (!wrap.isConnected) reveal(); }, 500);
+      iframe.addEventListener('load', () => setTimeout(reveal, VIEWER_SETTLE_MS), { once: true });
+      function reveal() {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        clearInterval(gone);
+        wrap.classList.add('is-ready');
+        next();
+      }
+    }, urgent);
+  }
+  wrap._startViewer = start;
+
+  if (urgent || !viewerNearObserver) {
+    requestAnimationFrame(start);
+  } else {
+    viewerSoonObserver.observe(wrap);
+    viewerNearObserver.observe(wrap);
+  }
+  return wrap;
 }
 
 /* =========================================================
@@ -668,6 +826,18 @@ function openProjectModal(project) {
     footer.appendChild(a);
   }
 
+  // Optional extra links, e.g. [{ "label": "One-pager (PDF)", "href": "/assets/docs/x.pdf" }]
+  (Array.isArray(project.links) ? project.links : []).forEach(l => {
+    if (!l || !l.href) return;
+    const a = document.createElement('a');
+    a.href = l.href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.className = 'modal-link';
+    a.textContent = (l.label || 'Link') + ' ↗';
+    footer.appendChild(a);
+  });
+
   body.appendChild(footer);
   card.appendChild(body);
 }
@@ -801,7 +971,10 @@ function renderMediaInto(container, m, project) {
       container.appendChild(wrap);
       break;
     }
-    case 'pcb-iframe':
+    case 'pcb-iframe': {
+      container.appendChild(buildPcbViewer(m, project, 'gallery-embed', { urgent: true }));
+      break;
+    }
     case 'iframe': {
       const wrap = document.createElement('div');
       wrap.className = 'gallery-embed';
