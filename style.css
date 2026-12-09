@@ -19,9 +19,9 @@
   --gap-h: 4rem;
   --gap-v: 1.2rem;
   --side-padding: 3rem;
-  --font-mono: 'Space Mono', 'Courier New', monospace;
-  --font-display: 'Space Grotesk', 'Montserrat', sans-serif;
-  --font-body: 'Montserrat', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Courier New', monospace;
+  --font-display: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, sans-serif;
 }
 
 body.dark{
@@ -208,8 +208,8 @@ h2{
 }
 
 .tile-role {
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
   color: var(--text-muted);
   margin-top: -0.15rem;
 }
@@ -700,7 +700,7 @@ h2{
 }
 .modal-title { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.2; }
 .modal-date { font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent); margin-top: 0.3rem; }
-.modal-role { font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-muted); margin-top: 0.15rem; }
+.modal-role { font-family: var(--font-body); font-size: 0.88rem; color: var(--text-muted); margin-top: 0.15rem; }
 .modal-close {
   background: var(--pill-bg);
   border: 1px solid var(--border);
@@ -1325,26 +1325,7 @@ body::-webkit-scrollbar {
   z-index: 1;
   transition: opacity 0.6s ease;
 }
-.pcb-status {
-  position: absolute;
-  left: 10px;
-  bottom: 10px;
-  z-index: 2;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.7rem;
-  letter-spacing: 0.02em;
-  padding: 3px 8px;
-  border-radius: 4px;
-  color: var(--accent);
-  background: var(--bg-card);
-  border: 1px solid var(--border-soft);
-  pointer-events: none;
-  animation: pcb-pulse 1.6s ease-in-out infinite;
-  transition: opacity 0.4s ease;
-}
-@keyframes pcb-pulse { 50% { opacity: 0.55; } }
-.pcb-viewer.is-ready .pcb-poster,
-.pcb-viewer.is-ready .pcb-status { opacity: 0; animation: none; }
+.pcb-viewer.is-ready .pcb-poster { opacity: 0; }
 .pcb-fullscreen {
   position: absolute;
   right: 8px;
@@ -1367,7 +1348,7 @@ body::-webkit-scrollbar {
 .pcb-fullscreen:hover { opacity: 1; border-color: var(--accent); }
 .pcb-viewer:fullscreen { border-radius: 0; background: var(--bg); }
 @media (prefers-reduced-motion: reduce) {
-  .pcb-viewer iframe, .pcb-poster, .pcb-status { transition: none; animation: none; }
+  .pcb-viewer iframe, .pcb-poster { transition: none; }
 }
 
 /* -------------------------
@@ -1416,4 +1397,22 @@ body::-webkit-scrollbar {
 .bento-row.bento-pair > .top-card.first-card .card-content > .video-container {
   order: -1;
   margin: 0 0 0.6rem;
+}
+
+/* One-liner on each tile: why the project matters and what I did. */
+.tile-impact {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text);
+  margin: 0.35rem 0 0.15rem;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--accent);
+}
+.modal-impact {
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--text);
+  margin: 0 0 1rem;
+  padding-left: 0.85rem;
+  border-left: 2px solid var(--accent);
 }

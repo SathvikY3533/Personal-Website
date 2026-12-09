@@ -63,7 +63,8 @@
       "6 layers, 114 × 152 mm, ~340 parts on both sides, with controlled-impedance, length-matched PCIe, USB 3.0, HDMI and Ethernet pairs",
       "Also carries an ASM330LHHX IMU and MMC5983MA magnetometer, Deutsch DTM power/CAN connectors, and ESD protection on every external data line",
       "Solo design end to end: architecture, schematic, part selection, layout and antenna selection. Passed CDR on Nov 15, 2026; Rev A is in layout review"
-    ]
+    ],
+    "impact": "Gets the driver's dashboard and live telemetry running reliably after the old board boot-looped on the car; I designed it solo, from architecture to 6-layer layout."
   },
   {
     "title": "Controls Leader PCB — LHR Solar Car",
@@ -106,7 +107,8 @@
       "Isolated power and ground dedicated to the dual CAN transceivers",
       "MOSFET input protection and op-amp buffers keep sensors off the MCU GPIOs for clean, debounced signals",
       "Worked with the mechanical team on packaging across RevA/RevB, with schematic reviews and DRC; co-developed the low-level C firmware"
-    ]
+    ],
+    "impact": "Every driver and steering-wheel input passes through this board on its way to the rest of the car; I designed the PCB and co-developed its low-level C firmware."
   },
   {
     "title": "Pedals Board PCB — LHR Solar Car",
@@ -148,7 +150,8 @@
       "Analog signals are buffered before the STM32G4's ADC inputs; processed data goes out over CAN",
       "UART debugging to verify each ADC input and its processing in real time",
       "Redundant sensing paths and signal shielding reduce noise and EMI on safety-critical signals"
-    ]
+    ],
+    "impact": "Turns brake and throttle, the car's most safety-critical signals, into clean CAN data; I designed the board and its UART debug path."
   },
   {
     "title": "VCU PCB — LHR Solar Car",
@@ -194,7 +197,8 @@
       "Two CAN buses with transient protection and jumper-selectable termination",
       "Also carries microSD, I2C dual-fan control with tach feedback, thermistor input, status LEDs, USB-C and debug headers",
       "STM32 FreeRTOS firmware written as a 100+ state finite state machine with O(1) dispatch for BPS, motor-fault and regen/cruise logic"
-    ]
+    ],
+    "impact": "The motor-control brain of the 2026-27 car, built to stop EMI noise from reaching the motor controller; I designed the isolated board and wrote its FreeRTOS firmware."
   },
   {
     "title": "ROS2 & Gazebo Robotics Simulation",
@@ -228,7 +232,8 @@
       "Continuation of my ISM dog robot, to simulate it in an industry tool",
       "Reached intermediate ROS2 proficiency in under 3 weeks through Udemy certifications, including RViz and Gazebo",
       "Next: import the 3D .stl model into Gazebo and test limb movement virtually before running on the real bot"
-    ]
+    ],
+    "impact": "Took my ISM dog robot into industry-standard tooling; I built the simulation on my own and reached intermediate ROS2 in under 3 weeks."
   },
   {
     "title": "Bio-Inspired Robotics Research — Energy Efficiency",
@@ -264,7 +269,8 @@
       "Custom PCBs, embedded Python and C++, performance simulated in ROS",
       "CAD in Fusion 360, printed on an Ender 3",
       "Presented at the ISM End-of-Year Showcase to the entire school district"
-    ]
+    ],
+    "impact": "A year-long study of robots for hazardous places like space and underwater; I led it end to end, from CAD and custom PCBs to code, and presented it district-wide."
   },
   {
     "title": "FRC Robotics - Team 7503 Radicubs",
@@ -298,7 +304,8 @@
       "AprilTag autonomous navigation on Jetson Nano and pneumatic climbing mechanisms",
       "Programmed pathfinding, optimized shooter kinematics and designed button-board layouts",
       "Managed logistics, secured $20K+ in sponsorships and mentored FRC/FLL teams"
-    ]
+    ],
+    "impact": "As senior captain I led a 30+ member team through full competition seasons, from Fusion 360 CAD to AprilTag autonomy, and secured $20K+ in sponsorships."
   },
   {
     "title": "Alertify - Public Safety App",

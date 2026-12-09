@@ -177,6 +177,13 @@ function buildTopCard(p, isFirst) {
     cardContent.appendChild(role);
   }
 
+  if (p.impact) {
+    const impact = document.createElement('p');
+    impact.className = 'tile-impact';
+    impact.textContent = p.impact;
+    cardContent.appendChild(impact);
+  }
+
   if (Array.isArray(p.highlights) && p.highlights.length) {
     cardContent.appendChild(buildBullets(p.highlights, 'tile-bullets'));
   } else if (p.summary) {
@@ -367,11 +374,6 @@ function buildPcbViewer(m, project, className, { urgent = false } = {}) {
     poster.addEventListener('error', () => poster.remove());
     wrap.appendChild(poster);
   }
-
-  const status = document.createElement('span');
-  status.className = 'pcb-status';
-  status.textContent = 'Loading 3D model…';
-  wrap.appendChild(status);
 
   if (wrap.requestFullscreen) {
     const fs = document.createElement('button');
@@ -798,6 +800,13 @@ function openProjectModal(project) {
 
   const body = document.createElement('div');
   body.className = 'modal-body';
+
+  if (project.impact) {
+    const impact = document.createElement('p');
+    impact.className = 'modal-impact';
+    impact.textContent = project.impact;
+    body.appendChild(impact);
+  }
 
   if (project.media && project.media.length > 0) {
     body.appendChild(buildMediaGallery(project.media, project));
