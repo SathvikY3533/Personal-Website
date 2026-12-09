@@ -124,17 +124,22 @@ function buildTopProjects(projects) {
 
   const [first, second, third, ...rest] = projects;
 
-  // Lead card on the left, next two stacked on the right.
+  // Row 1: the two lead projects side by side, half and half.
   const lead = document.createElement('div');
-  lead.className = 'bento-row bento-lead';
+  lead.className = 'bento-row bento-pair';
   if (first) lead.appendChild(buildTopCard(first, true));
-
-  const stack = document.createElement('div');
-  stack.className = 'bento-stack';
-  if (second) stack.appendChild(buildTopCard(second, false));
-  if (third) stack.appendChild(buildTopCard(third, false));
-  if (stack.children.length) lead.appendChild(stack);
+  if (second) lead.appendChild(buildTopCard(second, true));
   container.appendChild(lead);
+
+  // Row 2: the third project as one wide card (text left, media right).
+  if (third) {
+    const wideRow = document.createElement('div');
+    wideRow.className = 'bento-row bento-wide';
+    const wide = buildTopCard(third, false);
+    wide.classList.add('wide-card');
+    wideRow.appendChild(wide);
+    container.appendChild(wideRow);
+  }
 
   // Remaining favorites share a row underneath.
   if (rest.length) {

@@ -1369,3 +1369,51 @@ body::-webkit-scrollbar {
 @media (prefers-reduced-motion: reduce) {
   .pcb-viewer iframe, .pcb-poster, .pcb-status { transition: none; animation: none; }
 }
+
+/* -------------------------
+   My Favs: two lead cards half and half, then one wide card
+------------------------- */
+.bento-row.bento-pair > .top-card.first-card { flex: 1 1 420px; min-width: 0; }
+.bento-row.bento-wide > .top-card.wide-card { flex: 1 1 100%; min-width: 0; }
+@media (min-width: 900px) {
+  .top-card.wide-card .card-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-auto-rows: min-content;
+    column-gap: 1.75rem;
+    align-content: start;
+  }
+  .top-card.wide-card .card-content > * { grid-column: 1; }
+  .top-card.wide-card .card-content > .video-container,
+  .top-card.wide-card .card-content > .card-media-img,
+  .top-card.wide-card .card-content > .card-media-video,
+  .top-card.wide-card .card-content > .card-media-stl {
+    grid-column: 2;
+    grid-row: 1 / span 8;
+    margin-top: 0;
+    height: 100%;
+    min-height: 300px;
+    max-height: none;
+  }
+}
+/* Same viewer height on both lead cards so they line up; footers sit at the bottom. */
+.bento-row.bento-pair > .top-card.first-card .video-container {
+  flex: 0 0 auto;
+  height: 440px;
+  min-height: 0;
+}
+.bento-row.bento-pair > .top-card.first-card .card-footer { margin-top: auto; padding-top: 0.8rem; }
+/* Remaining favorites: an even grid, so a leftover card never stretches full width. */
+.bento-row.bento-rest {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+.bento-row.bento-rest > .top-card:not(.first-card) { min-width: 0; }
+@media (max-width: 600px) {
+  .bento-row.bento-pair > .top-card.first-card .video-container { height: 320px; }
+}
+/* The 3D viewer leads each of the two top cards, so both viewers line up exactly. */
+.bento-row.bento-pair > .top-card.first-card .card-content > .video-container {
+  order: -1;
+  margin: 0 0 0.6rem;
+}
