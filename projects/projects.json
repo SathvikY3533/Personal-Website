@@ -8,7 +8,7 @@
     "category": "board",
     "hook": "The solar car's brain for the dashboard, telemetry, camera and cellular link.",
     "summary": "Raspberry Pi CM5 carrier board for UT's Longhorn Racing solar car. It runs the driver dashboard, bridges two CAN FD buses, and streams CAN data and the rear camera to the cloud over cellular, on a 6-layer board whose supervised power path fixes the previous carrier's brownout boot-loop.",
-    "description": "MIKA (Main Informatics & Kontrol Apparatus) is the solar car's brain for the dashboard, telemetry, camera and cellular link, which I designed end to end as Vehicle Controls & Telemetry Lead at Longhorn Racing Solar. Built around a Raspberry Pi Compute Module 5 running Linux and Photon, our team's dashboard and telemetry software, it drives the 5.5-inch HDMI dashboard, bridges the CarCAN and TelemCAN CAN FD buses, and streams CAN packets and rear-camera video to the cloud over cellular. The previous Pi carrier boot-looped on the car: the display's startup surge made the input protection chatter and pulled the 5 V rail down to about 2.75 V. MIKA fixes this with an ideal-diode input stage, supervisors with a stable-input delay, bulk capacitance on every rail, a 5 A buck sized for CM5 boot spikes and current-limited outputs. The 6-layer, 114 x 152 mm board routes controlled-impedance PCIe, USB 3.0, HDMI and Ethernet pairs, and one board can test three cellular options on a shared set of antennas. It passed CDR on Nov 15, 2026, and Rev A is in layout review.",
+    "description": "MIKA (Main Informatics & Kontrol Apparatus) is the solar car's brain for the dashboard, telemetry, camera and cellular link, which I designed end to end as Vehicle Controls & Telemetry Lead at Longhorn Racing Solar. Built around a Raspberry Pi Compute Module 5 running Linux and Photon, our team's dashboard and telemetry software, it drives the 5.5-inch HDMI dashboard, bridges the CarCAN and TelemCAN CAN FD buses, and streams CAN packets and rear-camera video to the cloud over cellular. The previous Pi carrier boot-looped on the car: the display's startup surge made the input protection chatter and pulled the 5 V rail down to about 2.75 V. MIKA fixes this with an ideal-diode input stage, supervisors with a stable-input delay, bulk capacitance on every rail, a 5 A buck sized for CM5 boot spikes and current-limited outputs. The 6-layer, 114 x 161 mm board routes controlled-impedance PCIe, USB 3.0, HDMI and Ethernet pairs, and one board can test three cellular options on a shared set of antennas. It passed CDR on Nov 15, 2026, and Rev A layout is in progress.",
     "link": "https://github.com/lhr-solar/VCAT-MIKA",
     "linkLabel": "GitHub",
     "links": [
@@ -38,14 +38,24 @@
     "media": [
       {
         "type": "pcb-iframe",
-        "src": "https://gmail6643653.autodesk360.com/shares/public/SH0b002QT4f665d759cfa59fb0ebe9a34efe?mode=embed",
+        "src": "https://gmail6643653.autodesk360.com/shares/public/SH0b002QT4f665d759cf4cf349d542af13b1?mode=embed",
         "poster": "/assets/images/projects/mika/mika_3d_v2_poster.webp",
         "caption": "Interactive 3D model — drag to rotate, scroll to zoom"
       },
       {
         "type": "image",
         "src": "/assets/images/projects/mika/mika_3d_v2_transparent.webp",
-        "caption": "MIKA Rev A — 6-layer CM5 carrier, 114 × 152 mm"
+        "caption": "MIKA Rev A — 6-layer CM5 carrier, 114 × 161 mm"
+      },
+      {
+        "type": "image",
+        "src": "/assets/images/projects/mika/mika_architecture.webp",
+        "caption": "System I/O — dual CAN FD, HDMI, USB 3.0 camera, Ethernet / M.2 / XBee cellular"
+      },
+      {
+        "type": "image",
+        "src": "/assets/images/projects/mika/mika_stackup.webp",
+        "caption": "6-layer stack-up — 1.6 mm FR4, 2 oz copper"
       }
     ],
     "highlights": [
@@ -60,9 +70,11 @@
       "One board tests three cellular options (Ethernet to a router, an M.2 Quectel RM520N-GL modem, or an XBee 3 LTE module) on shared LTE main, diversity and GNSS antennas",
       "Root-caused the old Pi carrier's boot-loop on the car: display inrush chattered the protection FET 4–5× in ~20 ms and dragged 5 V to ~2.75 V; isolating display power gave a clean boot in ~6 s",
       "New power path: fuse, TVS and LM74502H ideal-diode input, TPS37A supervisors with a 100/500 ms stable-input delay, a 5 A 12→5 V buck sized for CM5 boot spikes, and current-limited 5 V outputs",
-      "6 layers, 114 × 152 mm, ~340 parts on both sides, with controlled-impedance, length-matched PCIe, USB 3.0, HDMI and Ethernet pairs",
-      "Also carries an ASM330LHHX IMU and MMC5983MA magnetometer, Deutsch DTM power/CAN connectors, and ESD protection on every external data line",
-      "Solo design end to end: architecture, schematic, part selection, layout and antenna selection. Passed CDR on Nov 15, 2026; Rev A is in layout review"
+      "Dedicated radio rail for the modems: a TPS566238 buck into a MIC29302 3 A LDO (+3V3_RF), because the 1 A MCP1826S can't cover the modem's ~2 A transmit bursts",
+      "Three SMA antennas through an enclosure panel mount (LTE main, LTE diversity, GNSS) on a Quectel 5G/GNSS combo antenna, plus an internal U.FL Wi-Fi/BT antenna for the CM5",
+      "6 layers on 1.6 mm FR4 with 2 oz copper, 114 × 161 mm, 340 parts on both sides; clean GND and power planes, with controlled-impedance, length-matched PCIe, USB 3.0, HDMI and Ethernet pairs",
+      "External IMU + magnetometer module (ASM330LHHX + MMC5983MA) over SPI, integration in progress; Deutsch DTM power/CAN connectors and ESD protection on every external data line",
+      "Solo design end to end: architecture, schematic, part selection, layout and antenna selection. Passed CDR on Nov 15, 2026; Rev A layout is in progress, with USB routing done and ground pours and impedance tuning next"
     ],
     "impact": "Gets the driver's dashboard and live telemetry running reliably after the old board boot-looped on the car; I designed it solo, from architecture to 6-layer layout."
   },
